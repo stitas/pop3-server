@@ -16,7 +16,7 @@ class Server {
             val clientSocket = serverSocket.accept()
 
             thread {
-                handleClient(clientSocket);
+                handleClient(clientSocket)
             }
         }
     }
