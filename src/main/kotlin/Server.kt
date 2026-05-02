@@ -1,3 +1,4 @@
+import services.AuthService
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.PrintWriter
@@ -26,14 +27,19 @@ class Server {
             val input = BufferedReader(InputStreamReader(clientSocket.getInputStream()))
             val output = PrintWriter(clientSocket.getOutputStream(), true)
 
-            while (true) {
-                val message = input.readLine()
-                output.println("Client says: $message")
+            println("CONNECTED")
+            // Step 1 after opening TCP connection send OK message
+            output.ok("connection success")
 
-                if (message.lowercase() == "exit") {
-                    break
-                }
-            }
+            // Step 2 authentication state
+            var currentState = State.AUTHENTICATION
+            output.debug("$currentState")
+            val authService = AuthService()
+            val user = authService.runAuthFlow(input, output) ?: return
+
+            output.debug("LOGGED IN ${user.username}")
+            output.debug("PASSWORD ${user.password}")
+            output.debug("$currentState")
 
         } catch (e: Exception) {
             println("Client error: $e")
