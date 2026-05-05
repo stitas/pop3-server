@@ -1,6 +1,7 @@
 package services
 
 import DELIMITER
+import assertArgCount
 import err
 import models.User
 import ok
@@ -20,15 +21,13 @@ class AuthService(
 
             when (lineParts[0]) {
                 Command.USER.name -> {
-                    if (assertTwoArgs(lineParts, output)) {
-                        user = processUserCmd(lineParts[1], output)
-                    }
+                    if (assertArgCount(lineParts, output, listOf(1))) continue
+                    user = processUserCmd(lineParts[1], output)
                 }
                 Command.PASS.name -> {
-                    if (assertTwoArgs(lineParts, output)) {
-                        user = processPassCmd(user, lineParts[1], output)
-                        if (user != null) return user
-                    }
+                    if (assertArgCount(lineParts, output, listOf(1))) continue
+                    user = processPassCmd(user, lineParts[1], output)
+                    if (user != null) return user
                 }
                 Command.QUIT.name -> {
                     output.ok("quiting auth state")
@@ -65,13 +64,5 @@ class AuthService(
 
         output.ok("user ${user.username} logged in")
         return user
-    }
-
-    private fun assertTwoArgs(parts: List<String>, output: PrintWriter): Boolean {
-        if (parts.size != 2) {
-            output.err("command expects 1 argument")
-            return false
-        }
-        return true
     }
 }

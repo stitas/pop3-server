@@ -2,6 +2,7 @@ package services
 
 import Command
 import DELIMITER
+import assertArgCount
 import err
 import models.Mail
 import models.User
@@ -22,12 +23,30 @@ class TransactionService(
             val lineParts = line.split(DELIMITER, limit = 2)
 
             when (lineParts[0]) {
-                Command.STAT.name -> handleStatCmd(output)
-                Command.LIST.name -> handleListCmd(output, lineParts.getOrNull(1))
-                Command.RETR.name -> handleRetrCmd(output, lineParts.getOrNull(1)?.toIntOrNull())
-                Command.DELE.name -> handleDeleCmd(output, lineParts.getOrNull(1)?.toIntOrNull())
-                Command.RSET.name -> handleRsetCmd(output)
-                Command.NOOP.name -> output.ok("")
+                Command.STAT.name -> {
+                    if (assertArgCount(lineParts, output, listOf(0))) continue
+                    handleStatCmd(output)
+                }
+                Command.LIST.name -> {
+                    if (assertArgCount(lineParts, output, listOf(0, 1))) continue
+                    handleListCmd(output, lineParts.getOrNull(1))
+                }
+                Command.RETR.name -> {
+                    if (assertArgCount(lineParts, output, listOf(1))) continue
+                    handleRetrCmd(output, lineParts.getOrNull(1)?.toIntOrNull())
+                }
+                Command.DELE.name -> {
+                    if (assertArgCount(lineParts, output, listOf(1))) continue
+                    handleDeleCmd(output, lineParts.getOrNull(1)?.toIntOrNull())
+                }
+                Command.RSET.name -> {
+                    if (assertArgCount(lineParts, output, listOf(0))) continue
+                    handleRsetCmd(output)
+                }
+                Command.NOOP.name -> {
+                    if (assertArgCount(lineParts, output, listOf(0))) continue
+                    output.ok("")
+                }
                 else -> output.err("unknown command")
             }
         }
@@ -84,7 +103,7 @@ class TransactionService(
     }
 
     private fun getMailAtId(mail: List<Mail>, mailId: Int?, output: PrintWriter): Mail? {
-        return mail.firstOrNull { it.id == mailId }
+        return mail.firstOrNull { it.rowId == mailId }
             ?: run {
                 output.err("no such message, only ${mail.size} messages in maildrop")
                 null
