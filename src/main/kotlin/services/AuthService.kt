@@ -35,14 +35,15 @@ class AuthService(
 
 
     private fun processUserCmd(username: String, output: PrintWriter): User? {
-        try {
-            val user = userRepository.findByUsername(username)
-            output.ok("mailbox for user $username found")
-            return user
-        } catch (_: NoSuchElementException) {
+        val user = userRepository.findByUsername(username)
+
+        if (user == null) {
             output.err("sorry no mailbox for user $username here")
             return null
         }
+
+        output.ok("mailbox for user $username found")
+        return user
     }
 
     private fun processPassCmd(user:User?, password: String, output: PrintWriter): User? {

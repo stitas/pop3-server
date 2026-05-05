@@ -1,7 +1,5 @@
 import java.io.PrintWriter
 
-const val USER_DATAFILE = "users.txt"
-
 const val DELIMITER = " "
 private const val CRLF = "\r\n"
 private const val OK = "+OK"

@@ -1,21 +1,28 @@
 package repositories
 
-import USER_DATAFILE
 import models.User
+import java.sql.Connection
 
-class UserRepository {
-    private val dataReader = DataReader(USER_DATAFILE)
+class UserRepository(
+    private val conn: Connection = Database.connection
+) {
 
-    fun findByUsername(username: String): User {
-        val users = getUserList()
-        return users.first { user -> user.username == username }
-    }
+    fun findByUsername(username: String): User? {
+        val stmt = conn.prepareStatement(
+            "SELECT username, password FROM users WHERE username = ?"
+        )
 
-    private fun getUserList(): List<User> {
-        val usersStrList = dataReader.readAllLines()
-        return usersStrList.map { userStr ->
-            val userDataParts = userStr.split(";")
-            User(userDataParts[0], userDataParts[1])
+        stmt.setString(1, username)
+        val rs = stmt.executeQuery()
+
+        if (!rs.next()) {
+            return null
         }
+
+        return User(
+            rs.getString("username"),
+            rs.getString("password")
+        )
     }
+
 }

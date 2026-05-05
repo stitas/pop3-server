@@ -29,7 +29,7 @@ class Server {
 
             println("CONNECTED")
             // Step 1 after opening TCP connection send OK message
-            output.ok("connection success")
+            output.ok("POP3 server ready")
 
             // Step 2 authentication state
             var currentState = State.AUTHENTICATION
