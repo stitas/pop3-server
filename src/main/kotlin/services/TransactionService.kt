@@ -47,6 +47,11 @@ class TransactionService(
                     if (assertArgCount(lineParts, output, listOf(0))) continue
                     output.ok("")
                 }
+                Command.QUIT.name -> {
+                    if (assertArgCount(lineParts, output, listOf(0))) continue
+                    handleQuitCmd(output)
+                    return
+                }
                 else -> output.err("unknown command")
             }
         }
@@ -93,12 +98,22 @@ class TransactionService(
     }
 
     private fun handleRsetCmd(output: PrintWriter) {
-        val success = mailRepository.unmarkDeletedMailForUser(user.username)
+        val success = mailRepository.unmarkDeletedMail(user.username)
 
         if (success) {
             output.ok("")
         } else {
             output.err("failed to unmark deleted mail")
+        }
+    }
+
+    private fun handleQuitCmd(output: PrintWriter) {
+        val success = mailRepository.deleteMarkedMail(user.username)
+
+        if (success) {
+            output.ok("")
+        } else {
+            output.err("failed to remove mail marked for deletion")
         }
     }
 

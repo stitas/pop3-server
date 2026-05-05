@@ -50,12 +50,25 @@ class MailRepository(
         return rowsUpdated > 0
     }
 
-    fun unmarkDeletedMailForUser(username: String): Boolean {
+    fun unmarkDeletedMail(username: String): Boolean {
         val stmt = conn.prepareStatement(
             """
             UPDATE mail
             SET deleted = 0
             WHERE owner_username = ?
+            """.trimMargin()
+        )
+        stmt.setString(1, username)
+        val rowsUpdated = stmt.executeUpdate()
+        return rowsUpdated > 0
+    }
+
+    fun deleteMarkedMail(username: String): Boolean {
+        val stmt = conn.prepareStatement(
+            """
+            DELETE FROM mail
+            WHERE deleted = 1
+            AND owner_username = ?
             """.trimMargin()
         )
         stmt.setString(1, username)

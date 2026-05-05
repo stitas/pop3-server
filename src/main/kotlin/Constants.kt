@@ -1,5 +1,6 @@
 import java.io.PrintWriter
 
+const val PORT = 9999
 const val SQL_PATH = "/init.sql"
 const val DELIMITER = " "
 

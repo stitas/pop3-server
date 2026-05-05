@@ -46,8 +46,4 @@ class Server {
             println("Client ${clientSocket.inetAddress} disconnected")
         }
     }
-
-    companion object {
-        private const val PORT = 9999
-    }
 }
