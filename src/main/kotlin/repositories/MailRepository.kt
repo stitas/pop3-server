@@ -14,7 +14,6 @@ class MailRepository(
             SELECT ROW_NUMBER() OVER (ORDER BY id) AS row_id, * 
             FROM mail m 
             WHERE m.owner_username = ? 
-            AND m.deleted = 0
             """.trimMargin()
         )
         stmt.setString(1, username)
@@ -30,11 +29,11 @@ class MailRepository(
                 username,
                 sizeInOctets,
                 message,
-                deleted = false,
+                rs.getBoolean("deleted"),
             ))
         }
 
-        return userMailList
+        return userMailList.filter { !it.deleted }
     }
 
     fun markMailAtIdDeleted(id: Int): Boolean {
