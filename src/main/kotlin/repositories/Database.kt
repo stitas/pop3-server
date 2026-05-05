@@ -30,15 +30,13 @@ object Database {
                     id INTEGER PRIMARY KEY,
                     owner_username VARCHAR(255) NOT NULL,
                     message TEXT NOT NULL,
-                    size_in_octets INT,
-                    deleted BOOLEAN NOT NULL,
-                    locked BOOLEAN NOT NULL
+                    deleted BOOLEAN NOT NULL
                 )
             """.trimIndent())
 
             stmt.executeUpdate("""
-                INSERT INTO mail (id, owner_username, message, size_in_octets, deleted, locked)
-                SELECT 1, 'user', 'Welcome mail', NULL, 0, 0
+                INSERT INTO mail (id, owner_username, message, deleted)
+                SELECT 1, 'user', 'Welcome mail', 0
                 WHERE NOT EXISTS (SELECT 1 FROM mail WHERE id = 1)
             """.trimIndent())
         }

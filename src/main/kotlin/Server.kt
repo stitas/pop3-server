@@ -1,4 +1,5 @@
 import services.AuthService
+import services.TransactionService
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.PrintWriter
@@ -27,19 +28,16 @@ class Server {
             val input = BufferedReader(InputStreamReader(clientSocket.getInputStream()))
             val output = PrintWriter(clientSocket.getOutputStream(), true)
 
-            println("CONNECTED")
             // Step 1 after opening TCP connection send OK message
             output.ok("POP3 server ready")
 
             // Step 2 authentication state
-            var currentState = State.AUTHENTICATION
-            output.debug("$currentState")
             val authService = AuthService()
             val user = authService.runAuthFlow(input, output) ?: return
 
-            output.debug("LOGGED IN ${user.username}")
-            output.debug("PASSWORD ${user.password}")
-            output.debug("$currentState")
+            // Step 3 transaction state
+            val transactionService = TransactionService(user)
+            transactionService.handleTransactions(input, output)
 
         } catch (e: Exception) {
             println("Client error: $e")

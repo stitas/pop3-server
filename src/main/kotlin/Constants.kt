@@ -4,18 +4,12 @@ const val DELIMITER = " "
 private const val CRLF = "\r\n"
 private const val OK = "+OK"
 private const val ERR = "-ERR"
-private const val DEBUG = "~DEB"
 
 enum class Command() {
     USER,
     PASS,
-    QUIT
-}
-
-enum class State() {
-    AUTHENTICATION,
-    TRANSACTION,
-    UPDATE
+    QUIT,
+    STAT
 }
 
 fun PrintWriter.sendLine(message: String) {
@@ -29,8 +23,4 @@ fun PrintWriter.ok(message: String) {
 
 fun PrintWriter.err(message: String) {
     sendLine("$ERR$DELIMITER$message")
-}
-
-fun PrintWriter.debug(message: String) {
-    sendLine("$DEBUG$DELIMITER$message")
 }
