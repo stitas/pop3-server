@@ -30,7 +30,7 @@ class TransactionService(
                 }
                 Command.LIST.name -> {
                     if (assertArgCount(lineParts, output, listOf(0, 1))) continue
-                    handleListCmd(output, lineParts.getOrNull(1))
+                    handleListOrUidlCmd(output, lineParts.getOrNull(1), true)
                 }
                 Command.RETR.name -> {
                     if (assertArgCount(lineParts, output, listOf(1))) continue
@@ -48,6 +48,10 @@ class TransactionService(
                     if (assertArgCount(lineParts, output, listOf(0))) continue
                     output.ok("")
                 }
+                Command.UIDL.name -> {
+                    if (assertArgCount(lineParts, output, listOf(0, 1))) continue
+                    handleListOrUidlCmd(output, lineParts.getOrNull(1), false)
+                }
                 Command.QUIT.name -> {
                     if (assertArgCount(lineParts, output, listOf(0))) continue
                     handleQuitCmd(output)
@@ -64,18 +68,18 @@ class TransactionService(
         output.ok("${mail.size}${DELIMITER}${octetSizeSum}")
     }
 
-    private fun handleListCmd(output: PrintWriter, mailIdStr: String?) {
+    private fun handleListOrUidlCmd(output: PrintWriter, mailIdStr: String?, isList: Boolean) {
         val mail = mailRepository.getMailListForUser(user.username)
 
         if (mailIdStr == null) {
             output.ok("${mail.size} messages found")
-            mail.forEach { output.sendLine("${it.rowId}${DELIMITER}${it.sizeInOctets}") }
+            mail.forEach { output.sendLine("${it.rowId}${DELIMITER}${if (isList) it.sizeInOctets else it.uidl}") }
             output.sendLine(".")
             return
         }
 
         val mailAtId = getMailAtId(mail, mailIdStr.toIntOrNull(), output) ?: return
-        output.ok("${mailAtId.rowId}${DELIMITER}${mailAtId.sizeInOctets}")
+        output.ok("${mailAtId.rowId}${DELIMITER}${if (isList) mailAtId.sizeInOctets else mailAtId.uidl}")
     }
 
     private fun handleRetrCmd(output: PrintWriter, mailId: Int?) {

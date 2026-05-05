@@ -22,17 +22,21 @@ class MailRepository(
         while (rs.next()) {
             val message = rs.getString("message")
             val sizeInOctets = message.toByteArray(Charsets.UTF_8).size
+            val id = rs.getInt("id")
+            val uidl = ("$id|$username|$sizeInOctets|$message".hashCode() and 0x7fffffff).toString()
 
             userMailList.add(Mail(
                 rs.getInt("row_id"),
-                rs.getInt("id"),
+                id,
                 username,
                 sizeInOctets,
                 message,
+                uidl,
                 rs.getBoolean("deleted"),
             ))
         }
 
+        // Filter by deleted here not in SQL to not keep row_id and not reset it every time
         return userMailList.filter { !it.deleted }
     }
 

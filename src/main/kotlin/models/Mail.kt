@@ -6,5 +6,6 @@ data class Mail(
     val ownerUsername: String,
     val sizeInOctets: Int,
     val message: String,
+    val uidl: String,
     val deleted: Boolean,
 )

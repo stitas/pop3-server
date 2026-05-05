@@ -15,4 +15,5 @@ enum class Command() {
     DELE,
     RSET,
     NOOP,
+    UIDL,
 }
