@@ -1,5 +1,7 @@
 import java.io.PrintWriter
 
+const val SQL_PATH = "/init.sql"
+
 const val DELIMITER = " "
 private const val CRLF = "\r\n"
 private const val OK = "+OK"
