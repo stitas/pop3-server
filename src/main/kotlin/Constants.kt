@@ -15,6 +15,7 @@ enum class Command() {
     LIST,
     RETR,
     DELE,
+    RSET,
 }
 
 fun PrintWriter.sendLine(message: String) {

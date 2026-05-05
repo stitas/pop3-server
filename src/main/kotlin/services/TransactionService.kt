@@ -26,6 +26,7 @@ class TransactionService(
                 Command.LIST.name -> handleListCmd(output, lineParts.getOrNull(1))
                 Command.RETR.name -> handleRetrCmd(output, lineParts.getOrNull(1)?.toIntOrNull())
                 Command.DELE.name -> handleDeleCmd(output, lineParts.getOrNull(1)?.toIntOrNull())
+                Command.RSET.name -> handleRsetCmd(output)
                 else -> output.err("unknown command")
             }
         }
@@ -68,6 +69,16 @@ class TransactionService(
             output.ok("${mailAtId.sizeInOctets} octets")
         } else {
             output.err("failed to delete mail at id ${mailAtId.rowId}")
+        }
+    }
+
+    private fun handleRsetCmd(output: PrintWriter) {
+        val success = mailRepository.unmarkDeletedMailForUser(user.username)
+
+        if (success) {
+            output.ok("")
+        } else {
+            output.err("failed to unmark deleted mail")
         }
     }
 

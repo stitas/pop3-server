@@ -49,4 +49,17 @@ class MailRepository(
         val rowsUpdated = stmt.executeUpdate()
         return rowsUpdated > 0
     }
+
+    fun unmarkDeletedMailForUser(username: String): Boolean {
+        val stmt = conn.prepareStatement(
+            """
+            UPDATE mail
+            SET deleted = 0
+            WHERE owner_username = ?
+            """.trimMargin()
+        )
+        stmt.setString(1, username)
+        val rowsUpdated = stmt.executeUpdate()
+        return rowsUpdated > 0
+    }
 }
