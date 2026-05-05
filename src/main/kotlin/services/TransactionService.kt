@@ -27,6 +27,7 @@ class TransactionService(
                 Command.RETR.name -> handleRetrCmd(output, lineParts.getOrNull(1)?.toIntOrNull())
                 Command.DELE.name -> handleDeleCmd(output, lineParts.getOrNull(1)?.toIntOrNull())
                 Command.RSET.name -> handleRsetCmd(output)
+                Command.NOOP.name -> output.ok("")
                 else -> output.err("unknown command")
             }
         }
