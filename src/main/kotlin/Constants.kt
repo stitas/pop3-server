@@ -1,8 +1,8 @@
 import java.io.PrintWriter
 
 const val SQL_PATH = "/init.sql"
-
 const val DELIMITER = " "
+
 private const val CRLF = "\r\n"
 private const val OK = "+OK"
 private const val ERR = "-ERR"
@@ -13,6 +13,7 @@ enum class Command() {
     QUIT,
     STAT,
     LIST,
+    RETR,
 }
 
 fun PrintWriter.sendLine(message: String) {

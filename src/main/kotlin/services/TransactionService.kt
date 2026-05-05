@@ -3,6 +3,7 @@ package services
 import Command
 import DELIMITER
 import err
+import models.Mail
 import models.User
 import ok
 import repositories.MailRepository
@@ -22,7 +23,8 @@ class TransactionService(
 
             when (lineParts[0]) {
                 Command.STAT.name -> handleStatCmd(output)
-                Command.LIST.name -> handleListCmd(output, lineParts.getOrNull(1)?.toIntOrNull())
+                Command.LIST.name -> handleListCmd(output, lineParts.getOrNull(1))
+                Command.RETR.name -> handleRetrCmd(output, lineParts.getOrNull(1)?.toIntOrNull())
                 else -> output.err("unknown command")
             }
         }
@@ -34,23 +36,33 @@ class TransactionService(
         output.ok("${mail.size}${DELIMITER}${octetSizeSum}")
     }
 
-    private fun handleListCmd(output: PrintWriter, messageId: Int?) {
+    private fun handleListCmd(output: PrintWriter, mailIdStr: String?) {
         val mail = mailRepository.getMailListForUser(user.username)
 
-        if (messageId != null) {
-            val mailAtId = mail.find { it.id == messageId }
-
-            if (mailAtId == null) {
-                output.err("no such message, only ${mail.size} messages in maildrop")
-                return
-            }
-
-            output.ok("${mailAtId.id}${DELIMITER}${mailAtId.sizeInOctets}")
+        if (mailIdStr == null) {
+            output.ok("${mail.size} messages found")
+            mail.forEach { output.sendLine("${it.id}${DELIMITER}${it.sizeInOctets}") }
+            output.sendLine(".")
             return
         }
 
-        output.ok("${mail.size} messages found")
-        mail.forEach { output.sendLine("${it.id}${DELIMITER}${it.sizeInOctets}") }
+        val mailAtId = getMailAtId(mail, mailIdStr.toIntOrNull(), output) ?: return
+        output.ok("${mailAtId.id}${DELIMITER}${mailAtId.sizeInOctets}")
+    }
+
+    private fun handleRetrCmd(output: PrintWriter, mailId: Int?) {
+        val mail = mailRepository.getMailListForUser(user.username)
+        val mailAtId = getMailAtId(mail, mailId, output) ?: return
+        output.ok("${mailAtId.sizeInOctets} octets")
+        output.sendLine(mailAtId.message)
         output.sendLine(".")
+    }
+
+    private fun getMailAtId(mail: List<Mail>, mailId: Int?, output: PrintWriter): Mail? {
+        return mail.firstOrNull { it.id == mailId }
+            ?: run {
+                output.err("no such message, only ${mail.size} messages in maildrop")
+                null
+            }
     }
 }
