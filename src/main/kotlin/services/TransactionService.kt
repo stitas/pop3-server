@@ -108,8 +108,12 @@ class TransactionService(
     }
 
     private fun handleQuitCmd(output: PrintWriter) {
-        val success = mailRepository.deleteMarkedMail(user.username)
+        if (!mailRepository.existsMailForDeletion(user.username)) {
+            output.ok("")
+            return
+        }
 
+        val success = mailRepository.deleteMarkedMail(user.username)
         if (success) {
             output.ok("")
         } else {

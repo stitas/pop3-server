@@ -39,6 +39,10 @@ class Server {
             val transactionService = TransactionService(user)
             transactionService.handleTransactions(input, output)
 
+            // Step 4 release lock
+            if (!authService.unlockUser(user.username)) {
+                output.err("failed to release lock user")
+            }
         } catch (e: Exception) {
             println("Client error: $e")
         } finally {

@@ -38,6 +38,9 @@ class AuthService(
         }
     }
 
+    fun unlockUser(username: String): Boolean {
+        return userRepository.unlockUser(username)
+    }
 
     private fun processUserCmd(username: String, output: PrintWriter): User? {
         val user = userRepository.findByUsername(username)
@@ -59,6 +62,16 @@ class AuthService(
 
         if (user.password != password) {
             output.err("PASS for ${user.username} incorrect")
+            return null
+        }
+
+        if (user.locked) {
+            output.err("user already in active session")
+            return null
+        }
+
+        if (!userRepository.lockUser(user.username)) {
+            output.err("failed to lock user")
             return null
         }
 

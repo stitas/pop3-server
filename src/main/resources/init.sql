@@ -2,17 +2,18 @@
 -- USERS TABLE
 -- =========================
 CREATE TABLE IF NOT EXISTS users (
-     id INTEGER PRIMARY KEY,
-     username TEXT NOT NULL,
-     password TEXT NOT NULL
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL,
+    password TEXT NOT NULL,
+    locked INTEGER NOT NULL
 );
 
-INSERT INTO users (id, username, password)
-SELECT 1, 'user', 'pass'
+INSERT INTO users (id, username, password, locked)
+SELECT 1, 'user', 'pass', 0
 WHERE NOT EXISTS (SELECT 1 FROM users WHERE id = 1);
 
-INSERT INTO users (id, username, password)
-SELECT 2, 'admin', 'pass'
+INSERT INTO users (id, username, password, locked)
+SELECT 2, 'admin', 'pass', 0
 WHERE NOT EXISTS (SELECT 1 FROM users WHERE id = 2);
 
 -- =========================

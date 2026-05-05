@@ -30,8 +30,8 @@ class MailRepository(
                 username,
                 sizeInOctets,
                 message,
-                deleted = false)
-            )
+                deleted = false,
+            ))
         }
 
         return userMailList
@@ -47,7 +47,7 @@ class MailRepository(
         )
         stmt.setInt(1, id)
         val rowsUpdated = stmt.executeUpdate()
-        return rowsUpdated > 0
+        return rowsUpdated == 1
     }
 
     fun unmarkDeletedMail(username: String): Boolean {
@@ -74,5 +74,24 @@ class MailRepository(
         stmt.setString(1, username)
         val rowsUpdated = stmt.executeUpdate()
         return rowsUpdated > 0
+    }
+
+    fun existsMailForDeletion(username: String): Boolean {
+        val stmt = conn.prepareStatement(
+            """
+            SELECT COUNT(*)
+            FROM mail
+            WHERE owner_username = ?
+            AND deleted = 1
+            """.trimIndent()
+        )
+        stmt.setString(1, username)
+        val rs = stmt.executeQuery()
+
+        return if (rs.next()) {
+            rs.getInt(1) > 0
+        } else {
+            false
+        }
     }
 }
