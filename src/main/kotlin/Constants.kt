@@ -11,7 +11,8 @@ enum class Command() {
     USER,
     PASS,
     QUIT,
-    STAT
+    STAT,
+    LIST,
 }
 
 fun PrintWriter.sendLine(message: String) {
