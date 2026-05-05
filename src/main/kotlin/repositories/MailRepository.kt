@@ -10,11 +10,11 @@ class MailRepository(
         val userMailList = mutableListOf<Mail>()
 
         val stmt = conn.prepareStatement(
-        """
-                SELECT ROW_NUMBER() OVER (ORDER BY id) AS row_id, * 
-                FROM mail m 
-                WHERE m.owner_username = ? 
-                AND m.deleted = 0
+            """
+            SELECT ROW_NUMBER() OVER (ORDER BY id) AS row_id, * 
+            FROM mail m 
+            WHERE m.owner_username = ? 
+            AND m.deleted = 0
             """.trimMargin()
         )
         stmt.setString(1, username)
@@ -26,6 +26,7 @@ class MailRepository(
 
             userMailList.add(Mail(
                 rs.getInt("row_id"),
+                rs.getInt("id"),
                 username,
                 sizeInOctets,
                 message,
@@ -34,5 +35,18 @@ class MailRepository(
         }
 
         return userMailList
+    }
+
+    fun markMailAtIdDeleted(id: Int): Boolean {
+        val stmt = conn.prepareStatement(
+            """
+            UPDATE mail
+            SET deleted = 1
+            WHERE id = ?
+            """.trimMargin()
+        )
+        stmt.setInt(1, id)
+        val rowsUpdated = stmt.executeUpdate()
+        return rowsUpdated > 0
     }
 }
