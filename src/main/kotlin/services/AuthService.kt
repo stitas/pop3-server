@@ -19,10 +19,16 @@ class AuthService(
             val lineParts = line.split(DELIMITER, limit = 2)
 
             when (lineParts[0]) {
-                Command.USER.name -> user = processUserCmd(lineParts[1], output)
+                Command.USER.name -> {
+                    if (assertTwoArgs(lineParts, output)) {
+                        user = processUserCmd(lineParts[1], output)
+                    }
+                }
                 Command.PASS.name -> {
-                    user = processPassCmd(user, lineParts[1], output)
-                    if (user != null) return user
+                    if (assertTwoArgs(lineParts, output)) {
+                        user = processPassCmd(user, lineParts[1], output)
+                        if (user != null) return user
+                    }
                 }
                 Command.QUIT.name -> {
                     output.ok("quiting auth state")
@@ -59,5 +65,13 @@ class AuthService(
 
         output.ok("user ${user.username} logged in")
         return user
+    }
+
+    private fun assertTwoArgs(parts: List<String>, output: PrintWriter): Boolean {
+        if (parts.size != 2) {
+            output.err("command expects 1 argument")
+            return false
+        }
+        return true
     }
 }
