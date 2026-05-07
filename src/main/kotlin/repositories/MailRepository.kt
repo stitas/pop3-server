@@ -7,94 +7,108 @@ class MailRepository(
     private val conn: Connection = Database.connection
 ) {
     fun getMailListForUser(username: String): List<Mail> {
-        val userMailList = mutableListOf<Mail>()
+        synchronized(conn) {
+            val userMailList = mutableListOf<Mail>()
 
-        val stmt = conn.prepareStatement(
-            """
-            SELECT ROW_NUMBER() OVER (ORDER BY id) AS row_id, * 
-            FROM mail m 
-            WHERE m.owner_username = ? 
-            """.trimMargin()
-        )
-        stmt.setString(1, username)
-        val rs = stmt.executeQuery()
+            val sql = """
+                SELECT ROW_NUMBER() OVER (ORDER BY id) AS row_id, *
+                FROM mail m
+                WHERE m.owner_username = ?
+            """.trimIndent()
 
-        while (rs.next()) {
-            val message = rs.getString("message")
-            val sizeInOctets = message.toByteArray(Charsets.UTF_8).size
-            val id = rs.getInt("id")
-            val uidl = ("$id|$username|$sizeInOctets|$message".hashCode() and 0x7fffffff).toString()
+            conn.prepareStatement(sql).use { stmt ->
+                stmt.setString(1, username)
 
-            userMailList.add(Mail(
-                rs.getInt("row_id"),
-                id,
-                username,
-                sizeInOctets,
-                message,
-                uidl,
-                rs.getBoolean("deleted"),
-            ))
+                stmt.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        val message = rs.getString("message")
+                        val sizeInOctets = message.toByteArray(Charsets.UTF_8).size
+                        val id = rs.getInt("id")
+
+                        val uidl = ("$id|$username|$sizeInOctets|$message"
+                            .hashCode() and 0x7fffffff
+                                ).toString()
+
+                        userMailList.add(
+                            Mail(
+                                rs.getInt("row_id"),
+                                id,
+                                username,
+                                sizeInOctets,
+                                message,
+                                uidl,
+                                rs.getBoolean("deleted")
+                            )
+                        )
+                    }
+                }
+            }
+
+            return userMailList.filter { !it.deleted }
         }
-
-        // Filter by deleted here not in SQL to not keep row_id and not reset it every time
-        return userMailList.filter { !it.deleted }
     }
 
     fun markMailAtIdDeleted(id: Int): Boolean {
-        val stmt = conn.prepareStatement(
-            """
-            UPDATE mail
-            SET deleted = 1
-            WHERE id = ?
-            """.trimMargin()
-        )
-        stmt.setInt(1, id)
-        val rowsUpdated = stmt.executeUpdate()
-        return rowsUpdated == 1
+        synchronized(conn) {
+            val sql = """
+                UPDATE mail
+                SET deleted = 1
+                WHERE id = ?
+            """.trimIndent()
+
+            conn.prepareStatement(sql).use { stmt ->
+                stmt.setInt(1, id)
+                return stmt.executeUpdate() == 1
+            }
+        }
     }
 
     fun unmarkDeletedMail(username: String): Boolean {
-        val stmt = conn.prepareStatement(
-            """
-            UPDATE mail
-            SET deleted = 0
-            WHERE owner_username = ?
-            """.trimMargin()
-        )
-        stmt.setString(1, username)
-        val rowsUpdated = stmt.executeUpdate()
-        return rowsUpdated > 0
+        synchronized(conn) {
+            val sql = """
+                UPDATE mail
+                SET deleted = 0
+                WHERE owner_username = ?
+            """.trimIndent()
+
+            conn.prepareStatement(sql).use { stmt ->
+                stmt.setString(1, username)
+                return stmt.executeUpdate() > 0
+            }
+        }
     }
 
     fun deleteMarkedMail(username: String): Boolean {
-        val stmt = conn.prepareStatement(
-            """
-            DELETE FROM mail
-            WHERE deleted = 1
-            AND owner_username = ?
-            """.trimMargin()
-        )
-        stmt.setString(1, username)
-        val rowsUpdated = stmt.executeUpdate()
-        return rowsUpdated > 0
+        synchronized(conn) {
+            val sql = """
+                DELETE FROM mail
+                WHERE deleted = 1
+                AND owner_username = ?
+            """.trimIndent()
+
+            conn.prepareStatement(sql).use { stmt ->
+                stmt.setString(1, username)
+                return stmt.executeUpdate() > 0
+            }
+        }
     }
 
     fun existsMailForDeletion(username: String): Boolean {
-        val stmt = conn.prepareStatement(
-            """
-            SELECT COUNT(*)
-            FROM mail
-            WHERE owner_username = ?
-            AND deleted = 1
+        synchronized(conn) {
+            val sql = """
+                SELECT COUNT(*)
+                FROM mail
+                WHERE owner_username = ?
+                AND deleted = 1
             """.trimIndent()
-        )
-        stmt.setString(1, username)
-        val rs = stmt.executeQuery()
 
-        return if (rs.next()) {
-            rs.getInt(1) > 0
-        } else {
-            false
+            conn.prepareStatement(sql).use { stmt ->
+                stmt.setString(1, username)
+
+                stmt.executeQuery().use { rs ->
+                    return rs.next() && rs.getInt(1) > 0
+                }
+            }
         }
     }
 }
