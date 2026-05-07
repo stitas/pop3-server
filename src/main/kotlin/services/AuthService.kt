@@ -17,6 +17,7 @@ class AuthService(
 
         while (true) {
             val line = input.readLine() ?: continue
+            println(line)
             val lineParts = line.split(DELIMITER, limit = 2)
 
             when (lineParts[0]) {
