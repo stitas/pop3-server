@@ -20,3 +20,29 @@ fun assertArgCount(parts: List<String>, output: PrintWriter, expectedArgCount: L
     }
     return false
 }
+
+fun printCmd(cmd: String) {
+    println("RECEIVED COMMAND: $cmd")
+}
+
+fun PrintWriter.sendDotTerminatedMessage(message: String) {
+    val normalizedMessage = message
+        .replace("\r\n", "\n")
+        .replace("\r", "\n")
+
+    val lines = normalizedMessage.split("\n")
+
+    for (line in lines) {
+        val safeLine = if (line.startsWith(".")) {
+            ".$line"
+        } else {
+            line
+        }
+
+        print(safeLine)
+        print("\r\n")
+    }
+
+    print(".\r\n")
+    flush()
+}

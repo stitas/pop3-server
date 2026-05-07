@@ -14,6 +14,10 @@ VALUES (1, 'user', 'pass', 0);
 INSERT OR REPLACE INTO users (id, username, password, locked)
 VALUES (2, 'admin', 'pass', 0);
 
+-- =========================
+-- SMTP TABLE
+-- =========================
+
 CREATE TABLE IF NOT EXISTS smtp_imports (
     mailpit_id TEXT PRIMARY KEY
 );
@@ -25,8 +29,12 @@ CREATE TABLE IF NOT EXISTS mail (
     id INTEGER PRIMARY KEY,
     owner_username TEXT NOT NULL,
     message TEXT NOT NULL,
-    deleted INTEGER NOT NULL
+    deleted INTEGER NOT NULL,
+    uidl TEXT
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_mail_owner_uidl
+    ON mail(owner_username, uidl);
 
 -- =========================
 -- USER MAIL
@@ -48,61 +56,6 @@ VALUES (
    char(13) || char(10) ||
    'Welcome to your test POP3 mailbox.' || char(13) || char(10) ||
    'This is your first dummy email message.',
-   0
-);
-
-INSERT OR REPLACE INTO mail (id, owner_username, message, deleted)
-VALUES (
-   2,
-   'user',
-   'From: friend@example.com' || char(13) || char(10) ||
-   'To: user@localhost' || char(13) || char(10) ||
-   'Subject: Hello again' || char(13) || char(10) ||
-   'Date: Tue, 05 May 2026 10:05:00 +0300' || char(13) || char(10) ||
-   'Message-ID: <mail-2@localhost>' || char(13) || char(10) ||
-   'MIME-Version: 1.0' || char(13) || char(10) ||
-   'Content-Type: text/plain' || char(13) || char(10) ||
-   char(13) || char(10) ||
-   'Hi user,' || char(13) || char(10) ||
-   char(13) || char(10) ||
-   'This is the second test email.' || char(13) || char(10) ||
-   'If you can read this in Thunderbird, RETR is working correctly.',
-   0
-);
-
-INSERT OR REPLACE INTO mail (id, owner_username, message, deleted)
-VALUES (
-   3,
-   'user',
-   'From: system@example.com' || char(13) || char(10) ||
-   'To: user@localhost' || char(13) || char(10) ||
-   'Subject: System update' || char(13) || char(10) ||
-   'Date: Tue, 05 May 2026 10:10:00 +0300' || char(13) || char(10) ||
-   'Message-ID: <mail-3@localhost>' || char(13) || char(10) ||
-   'MIME-Version: 1.0' || char(13) || char(10) ||
-   'Content-Type: text/plain' || char(13) || char(10) ||
-   char(13) || char(10) ||
-   'System update notice:' || char(13) || char(10) ||
-   char(13) || char(10) ||
-   'Your mailbox was checked successfully.' || char(13) || char(10) ||
-   'This message is used to test POP3 LIST, UIDL, and RETR commands.',
-   0
-);
-
-INSERT OR REPLACE INTO mail (id, owner_username, message, deleted)
-VALUES (
-   6,
-   'user',
-   'From: tester@example.com' || char(13) || char(10) ||
-   'To: user@localhost' || char(13) || char(10) ||
-   'Subject: Final test message' || char(13) || char(10) ||
-   'Date: Tue, 05 May 2026 10:25:00 +0300' || char(13) || char(10) ||
-   'Message-ID: <mail-6@localhost>' || char(13) || char(10) ||
-   'MIME-Version: 1.0' || char(13) || char(10) ||
-   'Content-Type: text/plain' || char(13) || char(10) ||
-   char(13) || char(10) ||
-   'This is the final dummy message for the user mailbox.' || char(13) || char(10) ||
-   'It should appear with a subject, sender, recipient, and readable body.',
    0
 );
 

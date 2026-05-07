@@ -7,7 +7,9 @@ import err
 import models.Mail
 import models.User
 import ok
+import printCmd
 import repositories.MailRepository
+import sendDotTerminatedMessage
 import sendLine
 import java.io.BufferedReader
 import java.io.PrintWriter
@@ -20,7 +22,7 @@ class TransactionService(
     fun handleTransactions(input: BufferedReader, output: PrintWriter) {
         while (true) {
             val line = input.readLine() ?: continue
-            println(line)
+            printCmd(line)
             val lineParts = line.split(DELIMITER, limit = 2)
 
             when (lineParts[0]) {
@@ -86,8 +88,7 @@ class TransactionService(
         val mail = mailRepository.getMailListForUser(user.username)
         val mailAtId = getMailAtId(mail, mailId, output) ?: return
         output.ok("${mailAtId.sizeInOctets} octets")
-        output.sendLine(mailAtId.message)
-        output.sendLine(".")
+        output.sendDotTerminatedMessage(mailAtId.message)
     }
 
     private fun handleDeleCmd(output: PrintWriter, mailId: Int?) {

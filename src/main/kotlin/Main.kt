@@ -1,3 +1,4 @@
+import integration.MailpitImporter
 import repositories.Database
 import kotlin.concurrent.thread
 

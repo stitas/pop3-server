@@ -25,19 +25,23 @@ class MailRepository(
                         val sizeInOctets = message.toByteArray(Charsets.UTF_8).size
                         val id = rs.getInt("id")
 
-                        val uidl = ("$id|$username|$sizeInOctets|$message"
-                            .hashCode() and 0x7fffffff
-                                ).toString()
+                        val storedUidl = rs.getString("uidl")
+
+                        val uidl = if (!storedUidl.isNullOrBlank()) {
+                            storedUidl
+                        } else {
+                            ("$id|$username|$sizeInOctets|$message".hashCode() and 0x7fffffff).toString()
+                        }
 
                         userMailList.add(
                             Mail(
-                                rs.getInt("row_id"),
-                                id,
-                                username,
-                                sizeInOctets,
-                                message,
-                                uidl,
-                                rs.getBoolean("deleted")
+                                rowId = rs.getInt("row_id"),
+                                id = id,
+                                ownerUsername = username,
+                                sizeInOctets = sizeInOctets,
+                                message = message,
+                                uidl = uidl,
+                                deleted = rs.getBoolean("deleted")
                             )
                         )
                     }
@@ -108,6 +112,23 @@ class MailRepository(
                 stmt.executeQuery().use { rs ->
                     return rs.next() && rs.getInt(1) > 0
                 }
+            }
+        }
+    }
+
+    fun insertMailIfMissing(ownerUsername: String, uidl: String, message: String): Boolean {
+        synchronized(conn) {
+            val sql = """
+                INSERT OR IGNORE INTO mail (owner_username, message, deleted, uidl)
+                VALUES (?, ?, 0, ?)
+            """.trimIndent()
+
+            conn.prepareStatement(sql).use { stmt ->
+                stmt.setString(1, ownerUsername)
+                stmt.setString(2, message)
+                stmt.setString(3, uidl)
+
+                return stmt.executeUpdate() == 1
             }
         }
     }

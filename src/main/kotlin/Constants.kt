@@ -1,4 +1,5 @@
 const val PORT = 9999
+const val GMAIL_POP3_PORT = 995
 const val SQL_PATH = "/init.sql"
 const val DELIMITER = " "
 const val CRLF = "\r\n"

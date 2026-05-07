@@ -1,16 +1,31 @@
+package integration
+
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.sql.DriverManager
+import java.time.Duration
 
 class MailpitImporter(
     private val mailpitBaseUrl: String = "http://127.0.0.1:8025",
     private val databaseUrl: String = "jdbc:sqlite:app.db"
 ) {
-    private val httpClient = HttpClient.newHttpClient()
+    private val httpClient = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(2))
+        .build()
 
     fun run() {
+        println("Checking Mailpit availability at $mailpitBaseUrl")
+
+        if (!isMailpitOnline()) {
+            println("Mailpit is not online. Mailpit importer will not start.")
+            println("Start Mailpit first, for example:")
+            println("docker run --rm -p 1025:1025 -p 8025:8025 axllent/mailpit")
+            return
+        }
+
+        println("Mailpit is online")
         println("Mailpit importer started")
 
         while (true) {
@@ -21,6 +36,25 @@ class MailpitImporter(
             }
 
             Thread.sleep(2000)
+        }
+    }
+
+    private fun isMailpitOnline(): Boolean {
+        return try {
+            val request = HttpRequest.newBuilder()
+                .uri(URI.create("$mailpitBaseUrl/api/v1/messages?limit=1"))
+                .timeout(Duration.ofSeconds(2))
+                .GET()
+                .build()
+
+            val response = httpClient.send(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+            )
+
+            response.statusCode() in 200..299
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -59,6 +93,7 @@ class MailpitImporter(
     private fun httpGet(url: String): String {
         val request = HttpRequest.newBuilder()
             .uri(URI.create(url))
+            .timeout(Duration.ofSeconds(5))
             .GET()
             .build()
 

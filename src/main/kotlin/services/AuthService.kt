@@ -5,6 +5,7 @@ import assertArgCount
 import err
 import models.User
 import ok
+import printCmd
 import repositories.UserRepository
 import java.io.BufferedReader
 import java.io.PrintWriter
@@ -17,7 +18,7 @@ class AuthService(
 
         while (true) {
             val line = input.readLine() ?: continue
-            println(line)
+            printCmd(line)
             val lineParts = line.split(DELIMITER, limit = 2)
 
             when (lineParts[0]) {
